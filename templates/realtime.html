@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!--TODO: Configuracion del encabezado-->
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="ie=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+    
+    <!--TODO: Enlace  al archivo de estilos chat.css-->
+    <title>Chat Avanzado</title>
+</head>
+<body>
+    <!--TODO: Estructura del cuerpo del documento-->
+
+    <!--TODO: Titulo del chat-->
+    <h1>Chat Avanzado</h1>
+
+    <!--TODO: Formulario para ingresar el nombre y el nuevo mensaje-->
+    <form id="formulario_mensaje">
+        <label>Nombre</label>
+        <input type="text" name="nombre" id="nombre" value="{{ nombre }}" required>
+        <br>
+        <label>Nuevo Mensaje</label>
+        <input type="text" name="nuevo_mensaje" id="nuevo_mensaje" required>
+        <br>
+        <button type="submit">Enviar</button>
+    </form>
+
+    <!--TODO: Lista de mensajes-->
+    <ul id="lista-mensajes">
+        {% for mensaje in mensajes %}
+            <!--TODO: Renderizar cada mensaje en la lista-->
+            <li>{{ mensaje }}</li>
+        {% endfor %}
+    </ul>
+</body>
+
+<!--TODO: Inclusion de la biblioteca Socket.IO-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/3.1.3/socket.io.min.js"></script>
+<script>
+    /*TODO: Esperar a que el DOM este completamente cargado*/
+    document.addEventListener('DOMContentLoaded', function(){
+        /* TODO: Conectar al servidor socket.IO en el mismo dominio y puerto */
+        var socket = io.connect('http://'+ document.domain + ':' + location.port)
+
+        //TODO: Escuchar el evento 'actualizar_mensajes' desde el servidor
+        socket.on('actualizar_mensajes', function(data){
+            //TODO: Obtener la lista de mensajes y crear un nuevo elemento de lista con el mensaje recibido
+            var lista_mensajes = document.getElementById('lista-mensajes')
+            var nuevo_mensaje = document.createElement('li')
+            nuevo_mensaje.textContent = data.nombre + ':' + data.mensaje        
+            lista_mensajes.appendChild(nuevo_mensaje)
+        })
+
+        //TODO: Obtener el formulario y agregar un evento de escucha para el evento de envio
+        var formulario = document.getElementById('formulario_mensaje')
+        formulario.addEventListener('submit', function(event){
+            //TODO: Evitar que el formulario se envie de manera predeterminada
+            event.preventDefault()
+
+            //TODO: Obtener el nombre y el nuevo mensaje del formulario
+            var nombre = document.getElementById('nombre').value
+            var nuevo_mensaje = document.getElementById('nuevo_mensaje').value
+
+            //TODO: Emitir un evento 'mensaje' al servidor con los datos ingresados por el usuario
+            socket.emit('mensaje',{'nombre' : nombre, 'mensaje' : nuevo_mensaje})
+
+            //TODO: Limpiar el campo del nuevo mensaje despues de enviarlo
+            document.getElementById('nuevo_mensaje').value = ''
+        })
+    })
+</script>
+</html>
